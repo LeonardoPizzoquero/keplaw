@@ -13,7 +13,7 @@
 //! ```
 //!
 //! The search has two parts. The [direct search](discover) tests every pair of a large library of short
-//! expressions with linear algebra; it finds most physical laws in about a second. If nothing fits exactly, guided
+//! expressions with linear algebra; it finds most physical laws in a few seconds. If nothing fits exactly, guided
 //! growth improves the best formulas step by step, and the result is a list from short to accurate.
 
 mod clock;

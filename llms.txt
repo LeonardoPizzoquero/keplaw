@@ -19,7 +19,7 @@
 ## Tips for agents
 
 - Leave out identifiers, dates written as numbers, and columns computed from the target: they give true but useless formulas.
-- An exact law takes about a second. Without one, the search uses all of its time: 10 to 30 seconds is enough.
+- An exact law usually takes a few seconds. Without one, the search uses all of its time: 10 to 30 seconds is enough.
 - If only prediction matters, compare with a linear model and gradient boosting: they often predict messy tables better.
 - For the same result on every computer, set `expansions` (for example 200) and a long time limit.
 

@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/LeonardoPizzoquero/keplaw/actions/workflows/ci.yml/badge.svg)](https://github.com/LeonardoPizzoquero/keplaw/actions/workflows/ci.yml)
 
-**Descobre a fórmula por trás de uma tabela de números. Leis exatas costumam levar cerca de um segundo. Escrito em
+**Descobre a fórmula por trás de uma tabela de números. Leis exatas costumam levar poucos segundos. Escrito em
 Rust, para terminal, Python e agentes de IA.**
 
 [English](README.md)
@@ -49,7 +49,10 @@ linhas escondidas maior por mais de 0,01.
 
 As fórmulas tiveram 20 símbolos na mediana; as do PySR, 31.
 
-<!-- RELEASED -->
+**A versão publicada.** Depois das provas, o código foi reescrito para ficar legível, e alguns defeitos foram corrigidos. A
+versão 0.1.0 repetiu as mesmas provas: 112 leis com números exatos (mediana de 3 segundos), 115 com 1% de erro, e 15
+vitórias, 4 derrotas e 8 empates contra o PySR nas tabelas, com 13 símbolos na mediana. Esses dados já eram conhecidos,
+então isso só mostra que nada piorou.
 
 ### Limites
 

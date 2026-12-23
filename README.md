@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/LeonardoPizzoquero/keplaw/actions/workflows/ci.yml/badge.svg)](https://github.com/LeonardoPizzoquero/keplaw/actions/workflows/ci.yml)
 
-**Finds the formula behind a table of numbers. Exact laws usually take about a second. Written in Rust, for the
+**Finds the formula behind a table of numbers. Exact laws usually take a few seconds. Written in Rust, for the
 command line, Python and AI agents.**
 
 [Português](README.pt-BR.md)
@@ -48,7 +48,10 @@ rows that is higher by more than 0.01.
 
 The formulas had 20 symbols in the median, those of PySR 31.
 
-<!-- RELEASED -->
+**The released version.** After these tests the code was rewritten for readers, and a few defects were fixed. Version 0.1.0
+then ran the same tests again: 112 laws with exact numbers (median 3 seconds), 115 with 1% of error, and 15 wins, 4 losses
+and 8 ties against PySR on the tables, with 13 symbols in the median. These data were known by then, so this only shows
+that nothing got worse.
 
 ### Limits
 
