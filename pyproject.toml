@@ -1,0 +1,66 @@
+[project]
+name = "keplaw"
+dynamic = ["version"]
+description = "Finds the formula behind a table of numbers: symbolic regression in Rust, with linear algebra instead of evolution. Library, CLI and MCP server."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+keywords = ["symbolic-regression", "formula", "equation-discovery", "science", "regression", "interpretable", "mcp", "ai-agents"]
+authors = [{ name = "Leonardo Pizzoquero" }]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Rust",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0"]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "numpy>=2", "pandas>=2"]
+
+[project.urls]
+Homepage = "https://github.com/LeonardoPizzoquero/keplaw"
+Repository = "https://github.com/LeonardoPizzoquero/keplaw"
+Issues = "https://github.com/LeonardoPizzoquero/keplaw/issues"
+
+[project.scripts]
+keplaw = "keplaw.cli:main"
+
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+manifest-path = "python/Cargo.toml"
+python-source = "python"
+module-name = "keplaw._keplaw"
+strip = true
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["python"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "B", "UP", "SIM", "C4", "PT", "RUF", "PL"]
+ignore = ["PLR2004", "PLR0913"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["python/keplaw"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["keplaw.mcp_server"]
+disallow_untyped_decorators = false

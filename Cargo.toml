@@ -1,0 +1,38 @@
+[workspace]
+members = ["python"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["Leonardo Pizzoquero"]
+license = "MIT"
+repository = "https://github.com/LeonardoPizzoquero/keplaw"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[package]
+name = "keplaw"
+description = "Finds the formula behind a table of numbers: symbolic regression with linear algebra instead of evolution"
+keywords = ["symbolic-regression", "formula", "science", "regression", "cli"]
+categories = ["science", "mathematics", "command-line-utilities"]
+include = ["src/**", "tests/**", "Cargo.toml", "README.md", "LICENSE"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+matrixmultiply = "0.3"
+rayon = "1.10"
+
+[lints]
+workspace = true
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
