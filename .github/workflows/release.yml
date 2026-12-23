@@ -1,0 +1,87 @@
+name: release
+
+# Publishing a GitHub release builds the programs and the Python packages, attaches them to the release, and
+# publishes the packages to PyPI with trusted publishing (OIDC): no API token is stored. PyPI must list this
+# repository, release.yml and the `pypi` environment as a trusted publisher of the project.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag must match the version
+        run: test "$GITHUB_REF_NAME" = "v$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "keplaw").version')"
+
+  build:
+    name: build (${{ matrix.name }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-latest, program: keplaw }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, program: keplaw }
+          - { name: windows-x86_64, os: windows-latest, program: keplaw.exe }
+          - { name: macos-arm64, os: macos-latest, program: keplaw }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo build --release --locked
+      - name: attach the program
+        run: |
+          file="keplaw-${{ matrix.name }}${PROGRAM#keplaw}"
+          cp "target/release/$PROGRAM" "$file"
+          gh release upload "$GITHUB_REF_NAME" "$file"
+        env:
+          PROGRAM: ${{ matrix.program }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: PyO3/maturin-action@v1
+        with:
+          args: --release --out dist
+          manylinux: auto
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist
+
+  source:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: dist
+
+  publish:
+    name: publish to PyPI
+    needs: [build, source]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/keplaw/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1

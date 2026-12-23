@@ -90,6 +90,25 @@ fn large_sorted_tables_work() {
 }
 
 #[test]
+fn roots_of_negative_columns_can_be_computed() {
+    let columns = [("energy", spread(211, 37, -9.0, -1.0)), ("m", spread(211, 53, 1.0, 5.0))];
+    let found = search(&columns, |v| (-v[0]).sqrt() * v[1], &Options::default());
+    assert!(found.is_exact);
+    let value = found.best().predict(&[vec![-4.0], vec![3.0]])[0];
+    assert!((value - 6.0).abs() < 1e-6, "{} gives {value}", found.best().text);
+}
+
+#[test]
+fn exact_means_all_rows_of_a_large_table() {
+    let x: Vec<f64> = (0..30_000).map(|i| 1.0 + f64::from(i) / 1000.0).collect();
+    // One row in ten thousand is different, and the search sees none of them.
+    let y: Vec<f64> = x.iter().enumerate().map(|(i, x)| x * x + if i % 10_000 == 23 { 5.0 } else { 0.0 }).collect();
+    let found = discover(&[x], &y, &["x".into()], &limited()).unwrap();
+    assert!(!found.is_exact);
+    assert_eq!(found.best().text, "x**2");
+}
+
+#[test]
 fn explains_unusable_tables() {
     let ask = |columns: &[Vec<f64>], target: &[f64], name: &str, options: &Options| {
         discover(columns, target, &vec![name.to_string(); columns.len()], options).unwrap_err()

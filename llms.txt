@@ -1,0 +1,28 @@
+# keplaw
+
+> Finds the formula behind a table of numbers (symbolic regression). Written in Rust, with a command, a Python package and an MCP server. Best at exact laws; on messy tables it gives short approximations.
+
+## Use
+
+- Command: `keplaw table.csv --target y [--inputs a,b] [--seconds 30] [--json]`. The table needs a header; commas, semicolons (with decimal commas) or tabs. `-` reads standard input.
+- Python: `import keplaw; found = keplaw.discover(X, y, names, seconds=30)`. `X` is a NumPy array, a data frame, a list of rows or a mapping from names to columns. Read `found.best.text`, `found.is_exact`, `found.formulas` and use `found.predict(X)`.
+- MCP: `pip install "keplaw[mcp]"`, then `keplaw mcp`. Tools: `find_formula_in_file(path, target, inputs, seconds)` and `find_formula(columns, target, seconds)`.
+- Rust: `keplaw::discover(&columns, &target, &names, &Options::default())?`.
+
+## Read the result
+
+- `is_exact`: the best formula fits every row, with at least 30 rows. Only then call it a law, and only for the range of the data.
+- Otherwise the list goes from short to accurate. `best` balances both. Quote the error or R2 on new rows, not on known rows.
+- `error` is the part of the spread of the target that is left: R2 = 1 - error^2.
+- Formulas are Python text with sin, cos, exp, log, tanh, abs, sqrt, arcsin and arccos.
+
+## Tips for agents
+
+- Leave out identifiers, dates written as numbers, and columns computed from the target: they give true but useless formulas.
+- An exact law takes about a second. Without one, the search uses all of its time: 10 to 30 seconds is enough.
+- If only prediction matters, compare with a linear model and gradient boosting: they often predict messy tables better.
+- For the same result on every computer, set `expansions` (for example 200) and a long time limit.
+
+## Docs
+
+- [README](README.md)

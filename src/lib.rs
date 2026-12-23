@@ -229,10 +229,15 @@ fn search(columns: &[Vec<f64>], target: &[f64], names: &[String], options: &Opti
     let clock = |share: f64| Clock::new(start, Duration::from_secs_f64(options.seconds * share));
     let outcome = direct::search(&table.columns, &table.target, options.tolerance, &clock(DIRECT_SHARE));
     let rows = table.target.len();
+    // Rounding may cost a little of the tolerance. All rows count, not only those of the search.
+    let fits_all = |formula: &Formula| formula.error < 1.2 * options.tolerance;
     if let Some(exact) = outcome.exact {
-        let expr = shorten(&table, exact.expr, outcome.found, options, &clock(1.0));
-        let formulas = vec![finish(expr, None)];
-        return Discovery { formulas, best: 0, is_exact: true, seconds: start.elapsed().as_secs_f64() };
+        let expr = shorten(&table, exact.expr, &outcome.found, options, &clock(1.0));
+        let formula = finish(expr, None);
+        if fits_all(&formula) {
+            let seconds = start.elapsed().as_secs_f64();
+            return Discovery { formulas: vec![formula], best: 0, is_exact: true, seconds };
+        }
     }
     let enough = rows >= ENOUGH_ROWS;
     let limits = Limits {
@@ -240,17 +245,18 @@ fn search(columns: &[Vec<f64>], target: &[f64], names: &[String], options: &Opti
         tolerance: if enough { options.tolerance } else { 0.0 },
         expansions: options.expansions,
     };
-    let checked = growth::grow(&table, seeds(outcome.found, rows), &limits);
+    let checked = growth::grow(&table, seeds(&outcome.found, rows), &limits);
     let length = |i: &usize| balance(&checked[*i].fit, rows);
     let best = (0..checked.len()).min_by(|a, b| length(a).total_cmp(&length(b)));
-    let is_exact = enough && best.is_some_and(|best| checked[best].fit.error < options.tolerance);
     let mut formulas: Vec<Formula> =
         checked.into_iter().map(|c| finish(c.fit.expr, Some(c.error_on_new_rows))).collect();
     if formulas.is_empty() {
         let mean = target.iter().sum::<f64>() / target.len() as f64;
         formulas.push(finish(Expr::Number(mean), None));
     }
-    Discovery { formulas, best: best.unwrap_or(0), is_exact, seconds: start.elapsed().as_secs_f64() }
+    let best = best.unwrap_or(0);
+    let is_exact = enough && fits_all(&formulas[best]);
+    Discovery { formulas, best, is_exact, seconds: start.elapsed().as_secs_f64() }
 }
 
 /// An exact formula of up to this many symbols is taken as it is.
@@ -260,7 +266,7 @@ const SHORTENING: usize = 64;
 
 /// The numbers of an exact formula with as few digits as possible. A long one may be a clumsy way of writing the law,
 /// or a very good approximation, so growth gets a chance to find one that is shorter and exact as well.
-fn shorten(table: &Table, exact: Expr, found: Vec<Found>, options: &Options, clock: &Clock) -> Expr {
+fn shorten(table: &Table, exact: Expr, found: &[Found], options: &Options, clock: &Clock) -> Expr {
     let exact = table.fit(exact.clone(), 10).map_or(exact, |fit| table.round(fit).expr);
     if exact.size() <= SHORT {
         return exact;
@@ -274,8 +280,8 @@ fn shorten(table: &Table, exact: Expr, found: Vec<Found>, options: &Options, clo
 }
 
 /// The formulas worth improving: each that is better than all shorter ones, and those with the best balance.
-fn seeds(found: Vec<Found>, rows: usize) -> Vec<Expr> {
-    let mut found: Vec<Found> = found.into_iter().filter(|f| f.error < 1.0).collect();
+fn seeds(found: &[Found], rows: usize) -> Vec<Expr> {
+    let mut found: Vec<&Found> = found.iter().filter(|f| f.error < 1.0).collect();
     found.sort_by(|a, b| a.cost.total_cmp(&b.cost).then(a.error.total_cmp(&b.error)));
     let mut lowest = 1.0;
     let mut seeds = vec![];
@@ -286,6 +292,6 @@ fn seeds(found: Vec<Found>, rows: usize) -> Vec<Expr> {
         }
     }
     found.sort_by(|a, b| a.criterion(rows).total_cmp(&b.criterion(rows)));
-    seeds.extend(found.into_iter().take(SEEDS).map(|f| f.expr));
+    seeds.extend(found.iter().take(SEEDS).map(|f| f.expr.clone()));
     seeds
 }

@@ -251,7 +251,10 @@ impl<'a> Search<'a> {
         let (of_inputs, of_blocks) = solution[1..].split_at(self.input_logs.len());
         for (&exponent, (column, _)) in of_inputs.iter().zip(&self.input_logs) {
             if exponent.abs() >= 1e-9 {
-                factors.push(power(Expr::Variable(*column), exponent));
+                let has_root = exponent.fract() != 0.0 && self.problem.columns[*column].iter().any(|v| *v < 0.0);
+                let input = Expr::Variable(*column);
+                let base = if has_root { Expr::call(Function::Abs, input) } else { input };
+                factors.push(power(base, exponent));
                 cost += 0.6 + exponent.abs().min(3.0) as f32 * 0.4 + odd_exponent_cost(exponent);
                 restore_signs(exponent, &self.problem.columns[*column]);
             }
