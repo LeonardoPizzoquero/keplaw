@@ -51,6 +51,10 @@ jobs:
         with:
           args: --release --out dist
           manylinux: auto
+      - name: attach the Python package
+        run: gh release upload "$GITHUB_REF_NAME" dist/*.whl
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.name }}
