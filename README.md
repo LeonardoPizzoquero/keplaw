@@ -80,11 +80,11 @@ The table needs a header line. It may have commas, tabs or semicolons (then with
 ```python
 import keplaw
 
-found = keplaw.discover(X, y, seconds=30)   # NumPy, pandas, Polars, lists or a dictionary of columns
-found.best.text        # "9.8*mass/distance**2"
-found.is_exact         # does it fit every row?
+found = keplaw.discover(X, y, seconds=30)  # NumPy, pandas, Polars, lists or a dictionary of columns
+found.best.text  # "9.8*mass/distance**2"
+found.is_exact  # does it fit every row?
 found.predict(X_new)
-for formula in found.formulas:              # from short to accurate
+for formula in found.formulas:  # from short to accurate
     print(formula.size, formula.error_on_new_rows, formula.text)
 ```
 

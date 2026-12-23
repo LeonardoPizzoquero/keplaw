@@ -82,11 +82,11 @@ decimal). `--json` devolve JSON.
 ```python
 import keplaw
 
-found = keplaw.discover(X, y, seconds=30)   # NumPy, pandas, Polars, listas ou dicionário de colunas
-found.best.text        # "9.8*massa/distancia**2"
-found.is_exact         # vale em todas as linhas?
+found = keplaw.discover(X, y, seconds=30)  # NumPy, pandas, Polars, listas ou dicionário de colunas
+found.best.text  # "9.8*massa/distancia**2"
+found.is_exact  # vale em todas as linhas?
 found.predict(X_new)
-for formula in found.formulas:              # da mais curta à mais precisa
+for formula in found.formulas:  # da mais curta à mais precisa
     print(formula.size, formula.error_on_new_rows, formula.text)
 ```
 
